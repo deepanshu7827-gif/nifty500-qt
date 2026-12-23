@@ -3,7 +3,6 @@ __pycache__/
 data/*.sqlite*
 data/*.pkl
 data/*.log
-data/backtest.json
 package*.json
 
 private/
