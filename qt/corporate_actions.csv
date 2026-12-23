@@ -1,0 +1,3 @@
+symbol,ex_date,kind,ratio,factor,source,verified_on
+BOSCHLTD,2026-12-23,SPLIT,5:1 (Rs10 -> five shares of Rs2),5,"Bosch Ltd exchange filing of 27 Nov 2026 (record date 23 Dec) and postal-ballot result of 17 Dec 2026; NSE/BSE ex-date 23 Dec 2026 (BSE code 500530); reported by Business Standard, Business World, DSIJ, Zerodha Varsity Q&A",2026-12-23
+BOSCHLTD,2026-12-23,BONUS,3:1 (three bonus shares per share held),4,"same filing and ex-date as the split above; one old share becomes 5 x 4 = 20 shares",2026-12-23

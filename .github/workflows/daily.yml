@@ -1,0 +1,61 @@
+name: Weekday end-of-day rebuild
+# Free: public repository -> unlimited Actions minutes and free GitHub Pages. Runs with no Claude conversation.
+on:
+  schedule:
+    - cron: "40 10 * * 1-5"   # 10:40 UTC = 16:10 IST = 14:40 Dubai, after the NSE close (15:30 IST) and Yahoo's daily bar
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: nifty-state
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - name: Start marker (written before any work, so a dead run is visible)
+        run: |
+          mkdir -p status
+          python - <<'P'
+          import json,datetime as d,os
+          json.dump(dict(run_id=os.environ["GITHUB_RUN_ID"],job="eod",started_utc=d.datetime.now(d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),trigger=os.environ["GITHUB_EVENT_NAME"],note="written at start; if eod_last_success is older, this run did not publish"),open("status/eod_last_attempt.json","w"),indent=1)
+          P
+      - name: Integrity gate (a failing suite stops the run; nothing is published)
+        run: python -W ignore -m pytest tests -q --ignore=tests/test_ui.py -p no:cacheprovider -m "not research_compare"
+      - name: Keep the previous ledger for the integrity comparison
+        run: cp data/ledger.csv /tmp/ledger_before.csv
+      - name: Rebuild (ingest 500 stocks, research, scan, ledger, snapshot, track record, export)
+        run: python -W ignore -m qt.daily
+      - name: Ledger integrity (no row deleted or edited, only legal status moves)
+        run: python -m qt.ledger_integrity /tmp/ledger_before.csv data/ledger.csv data/ledger_integrity_log.csv
+      - name: Research comparison (reported, does not block)
+        continue-on-error: true
+        run: python -W ignore -m pytest tests -q -m research_compare -p no:cacheprovider
+      - name: Write success status
+        run: |
+          python - <<'P'
+          import json,hashlib,datetime as d,os
+          r=json.load(open("docs/data/refresh.json"))
+          h=lambda p: hashlib.sha256(open(p,"rb").read()).hexdigest()
+          json.dump(dict(run_id=os.environ["GITHUB_RUN_ID"],run_by="github-actions-"+os.environ["GITHUB_EVENT_NAME"],finished_utc=d.datetime.now(d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),data_as_of=r["data_as_of"],ingested_ok=r["ingested_ok"],verdict=r["verdict"],ledger_rows=r["ledger_rows"],sha256={p:h(p) for p in ["docs/data/refresh.json","docs/data/ledger.json","docs/data/track_record.json","docs/index.html","data/ledger.csv","data/snapshots.jsonl"]}),open("docs/data/status_eod.json","w"),indent=1)
+          P
+          cp docs/data/status_eod.json status/eod_last_success.json
+      - name: Commit state and site
+        run: |
+          git config user.name "nifty-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A docs data/ledger.csv data/snapshots.jsonl data/signal_versions.csv data/ind_nifty500list.csv data/ledger_integrity_log.csv status
+          git diff --cached --quiet || (git commit -m "EOD rebuild $(date -u +%FT%TZ)" && git pull --rebase -q && git push)
+      - name: Upload run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: eod-log, path: data/refresh_log.txt, if-no-files-found: ignore }
+  pages:
+    needs: refresh
+    uses: ./.github/workflows/pages.yml

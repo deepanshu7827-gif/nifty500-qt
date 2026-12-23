@@ -1,0 +1,60 @@
+name: Hourly market-hours refresh
+# NSE candles complete at :15 IST; the run starts ~10 min later. Runs with no Claude conversation.
+on:
+  schedule:
+    - cron: "55 4,5,6,7,8,9 * * 1-5"   # 10:25,11:25,12:25,13:25,14:25,15:25 IST
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: nifty-state
+  cancel-in-progress: false
+jobs:
+  hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - name: Integrity gate
+        run: python -W ignore -m pytest tests -q --ignore=tests/test_ui.py -p no:cacheprovider -m "not research_compare"
+      - name: Scan (SKIPPED outside NSE hours or on holidays; nothing is published then)
+        id: scan
+        run: |
+          cp data/ledger.csv /tmp/ledger_before.csv
+          python -W ignore -m qt.intraday | tee /tmp/intraday.out
+          if grep -q '"status": "SKIPPED"' /tmp/intraday.out; then echo "skipped=1" >> "$GITHUB_OUTPUT"; else echo "skipped=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Verify live.json and that the ledger was not touched
+        if: steps.scan.outputs.skipped == '0'
+        run: |
+          cmp data/ledger.csv /tmp/ledger_before.csv
+          python - <<'P'
+          import json,hashlib,datetime as d,os
+          L=json.load(open("docs/data/live.json"))
+          assert L.get("mode")=="LIVE", L.get("mode")
+          h=lambda p: hashlib.sha256(open(p,"rb").read()).hexdigest()
+          st=dict(run_id=os.environ["GITHUB_RUN_ID"],run_by="github-actions-"+os.environ["GITHUB_EVENT_NAME"],finished_utc=d.datetime.now(d.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),mode=L.get("mode"),sha256={p:h(p) for p in ["docs/data/live.json","docs/data/live_top3.json"]})
+          json.dump(st,open("docs/data/status_hourly.json","w"),indent=1)
+          os.makedirs("status",exist_ok=True); json.dump(st,open("status/last_success.json","w"),indent=1)
+          P
+      - name: Commit
+        id: commit
+        if: steps.scan.outputs.skipped == '0'
+        run: |
+          git config user.name "nifty-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/data/live.json docs/data/live_top3.json docs/data/status_hourly.json data/intraday_log.csv status/last_success.json
+          if git diff --cached --quiet; then echo "published=0" >> "$GITHUB_OUTPUT"; else git commit -m "Hourly refresh $(date -u +%FT%TZ)" && git pull --rebase -q && git push && echo "published=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Upload run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: hourly-log, path: /tmp/intraday.out, if-no-files-found: ignore }
+  pages:
+    needs: hourly
+    if: needs.hourly.outputs.published == '1'
+    uses: ./.github/workflows/pages.yml

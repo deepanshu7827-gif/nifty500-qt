@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+data/*.sqlite*
+data/*.pkl
+data/*.log
+data/backtest.json
+package*.json
+
+private/

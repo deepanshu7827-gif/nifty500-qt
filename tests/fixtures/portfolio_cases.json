@@ -1,0 +1,294 @@
+[
+ {
+  "name": "single capped",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {},
+  "cands": [
+   {
+    "symbol": "A",
+    "sector": "X",
+    "entry": 100,
+    "stop": 95,
+    "score": 1
+   }
+  ],
+  "expect": [
+   [
+    "A",
+    1000
+   ]
+  ]
+ },
+ {
+  "name": "sector cap 30 -> 3 of 5",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {},
+  "cands": [
+   {
+    "symbol": "S0",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 90
+   },
+   {
+    "symbol": "S1",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 89
+   },
+   {
+    "symbol": "S2",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 88
+   },
+   {
+    "symbol": "S3",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 87
+   },
+   {
+    "symbol": "S4",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 86
+   }
+  ],
+  "expect": [
+   [
+    "S0",
+    1000
+   ],
+   [
+    "S1",
+    1000
+   ],
+   [
+    "S2",
+    1000
+   ]
+  ]
+ },
+ {
+  "name": "clip to 6% by sector cap 36",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {
+   "sector_cap_pct": 36
+  },
+  "cands": [
+   {
+    "symbol": "S0",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 90
+   },
+   {
+    "symbol": "S1",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 89
+   },
+   {
+    "symbol": "S2",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 88
+   },
+   {
+    "symbol": "S3",
+    "sector": "B",
+    "entry": 100,
+    "stop": 95,
+    "score": 87
+   }
+  ],
+  "expect": [
+   [
+    "S0",
+    1000
+   ],
+   [
+    "S1",
+    1000
+   ],
+   [
+    "S2",
+    1000
+   ],
+   [
+    "S3",
+    600
+   ]
+  ]
+ },
+ {
+  "name": "liquidity cap",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {},
+  "cands": [
+   {
+    "symbol": "A",
+    "sector": "X",
+    "entry": 100,
+    "stop": 95,
+    "score": 1,
+    "turnover_cr": 0.5
+   }
+  ],
+  "expect": [
+   [
+    "A",
+    500
+   ]
+  ]
+ },
+ {
+  "name": "gross 50 -> 5 positions",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {
+   "max_gross_pct": 50
+  },
+  "cands": [
+   {
+    "symbol": "S0",
+    "sector": "Z0",
+    "entry": 100,
+    "stop": 95,
+    "score": 90
+   },
+   {
+    "symbol": "S1",
+    "sector": "Z1",
+    "entry": 100,
+    "stop": 95,
+    "score": 89
+   },
+   {
+    "symbol": "S2",
+    "sector": "Z2",
+    "entry": 100,
+    "stop": 95,
+    "score": 88
+   },
+   {
+    "symbol": "S3",
+    "sector": "Z3",
+    "entry": 100,
+    "stop": 95,
+    "score": 87
+   },
+   {
+    "symbol": "S4",
+    "sector": "Z4",
+    "entry": 100,
+    "stop": 95,
+    "score": 86
+   },
+   {
+    "symbol": "S5",
+    "sector": "Z5",
+    "entry": 100,
+    "stop": 95,
+    "score": 85
+   },
+   {
+    "symbol": "S6",
+    "sector": "Z6",
+    "entry": 100,
+    "stop": 95,
+    "score": 84
+   },
+   {
+    "symbol": "S7",
+    "sector": "Z7",
+    "entry": 100,
+    "stop": 95,
+    "score": 83
+   }
+  ],
+  "expect": [
+   [
+    "S0",
+    1000
+   ],
+   [
+    "S1",
+    1000
+   ],
+   [
+    "S2",
+    1000
+   ],
+   [
+    "S3",
+    1000
+   ],
+   [
+    "S4",
+    1000
+   ]
+  ]
+ },
+ {
+  "name": "max positions 2",
+  "capital": 1000000,
+  "risk_pct": 0.75,
+  "lim": {
+   "max_positions": 2
+  },
+  "cands": [
+   {
+    "symbol": "S0",
+    "sector": "Z0",
+    "entry": 100,
+    "stop": 90,
+    "score": 90
+   },
+   {
+    "symbol": "S1",
+    "sector": "Z1",
+    "entry": 100,
+    "stop": 90,
+    "score": 89
+   },
+   {
+    "symbol": "S2",
+    "sector": "Z2",
+    "entry": 100,
+    "stop": 90,
+    "score": 88
+   },
+   {
+    "symbol": "S3",
+    "sector": "Z3",
+    "entry": 100,
+    "stop": 90,
+    "score": 87
+   }
+  ],
+  "expect": [
+   [
+    "S0",
+    750
+   ],
+   [
+    "S1",
+    750
+   ]
+  ]
+ }
+]

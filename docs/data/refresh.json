@@ -1,0 +1,15 @@
+{
+ "status": "SUCCESS",
+ "refreshed_at_utc": "2026-12-23 11:17:17 UTC",
+ "data_as_of": "2026-12-23",
+ "constituents": 500,
+ "ingested_ok": 500,
+ "ingest_failed": 0,
+ "verdict": "NO TRADE",
+ "new_ledger_rows": 60,
+ "ledger_rows": 179,
+ "ledger_chain_ok": true,
+ "track_record_ok": true,
+ "track_record_error": null,
+ "duration_s": 512.8
+}

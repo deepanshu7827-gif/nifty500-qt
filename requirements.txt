@@ -1,0 +1,17 @@
+# Python 3.12 or newer (pandas 3). Everything below is free / open source.
+pandas>=3.0
+numpy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+flask>=3.0
+requests>=2.31
+pyyaml>=6.0     # used by a repo-consistency test
+# --- tests only (pip install -r requirements.txt pytest) ---
+# pytest>=8
+# playwright>=1.45   # optional: browser UI tests are skipped automatically when it is not installed
+websockets>=12
+# private research layer (broker PDF/HTML, Excel imports): all free
+pypdf>=4.0
+openpyxl>=3.1
+beautifulsoup4>=4.12
+# reportlab>=4.0   # only to regenerate the synthetic sample PDF
