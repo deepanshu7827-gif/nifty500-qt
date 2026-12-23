@@ -25,12 +25,14 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt pytest
       - name: Integrity gate
-        run: python -W ignore -m pytest tests -q --ignore=tests/test_ui.py -p no:cacheprovider -m "not research_compare"
+        shell: bash
+        run: python -W ignore -m pytest tests -q --ignore=tests/test_ui.py -p no:cacheprovider -m "not research_compare" 2>&1 | tee -a /tmp/run.log
       - name: Scan (SKIPPED outside NSE hours or on holidays; nothing is published then)
         id: scan
+        shell: bash
         run: |
           cp data/ledger.csv /tmp/ledger_before.csv
-          python -W ignore -m qt.intraday | tee /tmp/intraday.out
+          python -W ignore -m qt.intraday 2>&1 | tee /tmp/intraday.out | tee -a /tmp/run.log
           if grep -q '"status": "SKIPPED"' /tmp/intraday.out; then echo "skipped=1" >> "$GITHUB_OUTPUT"; else echo "skipped=0" >> "$GITHUB_OUTPUT"; fi
       - name: Verify live.json and that the ledger was not touched
         if: steps.scan.outputs.skipped == '0'
@@ -52,6 +54,14 @@ jobs:
           git config user.name "nifty-bot"; git config user.email "bot@users.noreply.github.com"
           git add docs/data/live.json docs/data/live_top3.json docs/data/status_hourly.json data/intraday_log.csv status/last_success.json
           if git diff --cached --quiet; then echo "published=0" >> "$GITHUB_OUTPUT"; else git commit -m "Hourly refresh $(date -u +%FT%TZ)" && git pull --rebase -q && git push && echo "published=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Persist failure log (public-safe text only) to branch ci-logs
+        if: failure()
+        shell: bash
+        run: |
+          git config user.name "nifty-bot"; git config user.email "bot@users.noreply.github.com"
+          mkdir -p /tmp/keep && cp /tmp/run.log /tmp/keep/hourly-run-${GITHUB_RUN_ID}.log 2>/dev/null || echo "no log captured" > /tmp/keep/hourly-run-${GITHUB_RUN_ID}.log
+          cp data/refresh_log.txt /tmp/keep/hourly-refresh_log-${GITHUB_RUN_ID}.txt 2>/dev/null || true
+          git checkout -q --orphan ci-logs-new && git rm -rfq . && mkdir logs && cp /tmp/keep/* logs/ && git add logs && git commit -qm "failure log $GITHUB_RUN_ID" && git push -f origin HEAD:ci-logs
       - name: Upload run log
         if: always()
         uses: actions/upload-artifact@v4
