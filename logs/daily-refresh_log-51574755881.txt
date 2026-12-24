@@ -1,0 +1,11 @@
+2026-12-24 11:25:13Z  === refresh start ===
+2026-12-24 11:25:13Z  ledger before: {'rows': 179, 'distinct_signals': 179, 'chain_ok': True, 'chain_bad_id': None}
+2026-12-24 11:25:14Z  universe: 500 constituents
+2026-12-24 11:25:29Z  ingest: 500/500 ok, 0 failed
+2026-12-24 11:25:43Z  backtest report built
+2026-12-24 11:26:09Z  research round 2 rebuilt (9 strategies, promotion tests, probability models)
+2026-12-24 11:27:05Z  top-1/2/3 point-in-time portfolio backtest rebuilt
+2026-12-24 11:27:08Z  scan: verdict=NO TRADE; 73 candidates; 46 new ledger rows
+2026-12-24 11:27:08Z  ledger after: {'rows': 225, 'distinct_signals': 225, 'chain_ok': True, 'chain_bad_id': None}
+2026-12-24 11:30:53Z  track record: 225 records, 3 snapshots, chain_ok=True, replay disagreements=0
+2026-12-24 11:30:53Z  === refresh SUCCESS {'status': 'SUCCESS', 'refreshed_at_utc': '2026-12-24 11:30:53 UTC', 'data_as_of': '2026-12-24', 'constituents': 500, 'ingested_ok': 500, 'ingest_failed': 0, 'verdict': 'NO TRADE', 'new_ledger_rows': 46, 'ledger_rows': 225, 'ledger_chain_ok': True, 'track_record_ok': True, 'track_record_error': None, 'duration_s': 339.9} ===
