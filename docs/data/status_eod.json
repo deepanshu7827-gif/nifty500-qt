@@ -1,0 +1,17 @@
+{
+ "run_id": "51575921105",
+ "run_by": "github-actions-push",
+ "finished_utc": "2026-12-24T11:41:08Z",
+ "data_as_of": "2026-12-24",
+ "ingested_ok": 500,
+ "verdict": "NO TRADE",
+ "ledger_rows": 225,
+ "sha256": {
+  "docs/data/refresh.json": "36a8d8050ff1d32615584bc45c4b1f3a28ae968c27f2594464b03a9418d3a5d8",
+  "docs/data/ledger.json": "aa769cd32a2252933f4e4b91717c290f8164f79a906dbd723bf11aea9ebf021b",
+  "docs/data/track_record.json": "1d99e30700bd9751ab8da86b8f1badd254f360dfc0df8054f9c2d247fb3c06aa",
+  "docs/index.html": "aeda1994d685c8f498ba8d90d39068fb8db30e77d5172b1d6fc48a45a3aa88dc",
+  "data/ledger.csv": "3247019544beab97d6255223649d0a0ceaac23d231ae700822c1e242c4cc4095",
+  "data/snapshots.jsonl": "554af7bf30ef1945249ed78eaa803303b1d63391de495fa3c375d5d891102d65"
+ }
+}

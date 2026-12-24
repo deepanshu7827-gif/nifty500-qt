@@ -1,0 +1,7 @@
+{
+ "run_id": "51575921105",
+ "job": "eod",
+ "started_utc": "2026-12-24T11:33:17Z",
+ "trigger": "push",
+ "note": "written at start; if eod_last_success is older, this run did not publish"
+}
