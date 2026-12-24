@@ -56,7 +56,7 @@ jobs:
         run: |
           git config user.name "nifty-bot"; git config user.email "bot@users.noreply.github.com"
           git add -A docs data/ledger.csv data/snapshots.jsonl data/signal_versions.csv data/ind_nifty500list.csv data/ledger_integrity_log.csv status
-          git diff --cached --quiet || (git commit -m "EOD rebuild $(date -u +%FT%TZ)" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -m "EOD rebuild $(date -u +%FT%TZ)" && git pull --rebase --autostash -q && git push)
       - name: Persist failure log (public-safe text only) to branch ci-logs
         if: failure()
         shell: bash
