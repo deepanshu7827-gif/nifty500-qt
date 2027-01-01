@@ -1,0 +1,26 @@
+........................................................................ [ 27%]
+.......s................................................................ [ 55%]
+.......................F................................................ [ 83%]
+........s...................................                             [100%]
+=================================== FAILURES ===================================
+______________________ test_negative_news_raises_conflict ______________________
+
+env = PosixPath('/tmp/pytest-of-runner/pytest-0/test_negative_news_raises_conf0/samples')
+
+    def test_negative_news_raises_conflict(env):
+        for f in ("sample_screener_export.csv",): imp(env, f)
+        news.refresh([dict(id="T", publisher="Test Wire", url="x", public_text=False, licence="")], fetcher=lambda f: RSS)
+        d = {r["symbol"]: r for r in scorecard.build(today=TODAY)["rows"]}
+>       assert d["LTTS"]["E_news"]["label"] == "HIGH" and any("major negative company/regulatory news" in c for c in d["LTTS"]["conflicts"])
+E       AssertionError: assert ('NO NEWS CHECKED' == 'HIGH'
+E         
+E         - HIGH
+E         + NO NEWS CHECKED)
+
+tests/test_research.py:114: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_research.py::test_negative_news_raises_conflict - AssertionError: assert ('NO NEWS CHECKED' == 'HIGH'
+  
+  - HIGH
+  + NO NEWS CHECKED)
+1 failed, 257 passed, 2 skipped, 1 deselected in 24.57s
